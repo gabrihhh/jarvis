@@ -29,11 +29,11 @@ Não há step de build — o projeto é ESM puro (`"type": "module"`), Node.js >
 O jarvis entrega um fluxo de desenvolvimento como slash commands (copiados para `~/.claude/commands/`
 por `jarvis --setup`). Ordem linear, cada fase checa a anterior no `index.json`:
 
-`/setup` → `/scope` → `/blueprint` → `/card` → `/execute` → `/create-test` → `/execute-test` → `/done`
+`/setup` → `/scope` → `/blueprint` → `/execute` → `/done`
 (+ `/resolve-reviewer` avulso, `/worktree` utilitário, `/code-review` interno).
 
 - **Dono da verdade:** `plans/plan-N/index.json` — JSON válido, read-modify-write por fase, **nunca** apague dado de outra fase.
-- **Jira concentrado no `/card`** (roda após o blueprint): cria o card pai (descrição = plano, comentário = spec) e materializa as **subtasks** planejadas pelo `/blueprint` em `index.json.subtasks` (só quando faz sentido). `/scope` e `/blueprint` **não** tocam no Jira.
+- **Sem Jira no fluxo:** nenhuma fase toca no Jira. A branch de trabalho é `<tipo>/<base>/plan-N` (definida pelo `/execute`).
 - **Mapa completo + onde achar cada detalhe + schema do `index.json`:** 📄 `docs/fluxo-desenvolvimento-ia.md`.
 - **Detalhe executável de cada fase:** o próprio `slash/<nome>.md`.
 
@@ -58,7 +58,7 @@ src/
     server.js        #   HTTP + SSE (tempo real) + endpoints + IPC do attach
     session.js       #   1 PTY por card via node-pty (spawn claude, roda skill)
     board.js         #   config das colunas↔skills (~/.claude/jarvis-kanban.json)
-    planIndex.js     #   lê plans/*/index.json (progresso, guards, nome do Jira)
+    planIndex.js     #   lê plans/*/index.json (progresso, guards, título)
     store.js         #   persiste os cards do board (plans/.kanban.json)
     plans.js         #   descobre/observa os plan-N em plans/
     hooks.js         #   status em tempo real via hooks (jarvis --hook)
@@ -83,7 +83,7 @@ docs/
 | `~/.claude/jarvis-kanban.json` | config do board do kanban (colunas ↔ skills) |
 | `~/.claude/jarvis-kanban-runtime/` | runtime do kanban (node-pty instalado por `--kanban-setup`) |
 | `<projeto>/plans/.kanban.json` | estado do board por projeto (coluna de cada card + rascunhos) |
-| `<projeto>/plans/plan-N/index.json` | estado estruturado do plano (fases, jira, progresso) |
+| `<projeto>/plans/plan-N/index.json` | estado estruturado do plano (fases, progresso) |
 | `~/.claude/settings.json` | status bar gerenciada por `jarvis --setup` |
 | `~/.claude/sessions/<pid>.json` | metadados de sessão criados pelo Claude Code (`sessionId`, `cwd`, `startedAt`) |
 | `~/.claude/projects/**/*.jsonl` | histórico de uso de tokens por sessão (fonte primária do dashboard) |

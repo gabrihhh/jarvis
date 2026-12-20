@@ -26,7 +26,7 @@ O fluxo já organiza todo trabalho como `plans/plan-N/` com um `index.md` que é
 ## 2. Colunas e transições
 
 ```
-[ Backlog ] → [ Scope ] → [ Blueprint ] → [ Card ] → [ Execute ] → [ Create-test ] → [ Code-review ] ⇄ [ Resolve-reviewer ]
+[ Backlog ] → [ Scope ] → [ Blueprint ] → [ Execute ] → [ Code-review ] ⇄ [ Resolve-reviewer ]
      +                                                                                        ↓
    (novo)                                                                                  [ Done ]
 ```
@@ -36,9 +36,7 @@ O fluxo já organiza todo trabalho como `plans/plan-N/` com um `index.md` que é
 | **Backlog** | botão `+` cria card só com **nome** (rascunho, sem `plan-N`) | parking | — |
 | **Scope** | dispara `/scope` → **cria o `plan-N`** e vincula ao card | ação | `/scope` |
 | **Blueprint** | dispara `/blueprint` | ação | `/blueprint` |
-| **Card** | dispara `/card` | ação | `/card` |
-| **Execute** | dispara `/execute` (abre PR, CI, move Jira p/ code-review) | ação | `/execute` |
-| **Create-test** | dispara `/create-test` | ação | `/create-test` |
+| **Execute** | dispara `/execute` (abre PR e acompanha o CI) | ação | `/execute` |
 | **Code-review** | card espera review humano da PR | parking | — |
 | **Resolve-reviewer** | dispara `/resolve-reviewer`; ao concluir **volta sozinho** p/ Code-review | ação | `/resolve-reviewer` |
 | **Done** | dispara nova skill `/done` (marca o plano encerrado no `index.md`) | ação | `/done` (novo) |
@@ -161,9 +159,9 @@ os dois — a coluna nunca pode estar à frente de uma fase não concluída (exc
 
 Mínima, no espírito do fluxo:
 1. Lê o `index.md` do plano ativo.
-2. Verifica que a fase anterior (`/create-test` ou o parking Code-review) está concluída.
+2. Verifica que a fase anterior (`/execute` ou o parking Code-review) está concluída.
 3. Marca o plano como **encerrado** no `index.md` (status + timestamp final).
-4. (Opcional) move o card do Jira para o status final e sugere `/worktree clean plan-N`.
+4. Sugere `/worktree clean plan-N`.
 
 Arquivo: `slash/done.md` (copiado por `jarvis --setup` para `~/.claude/commands/`).
 

@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Configura o ambiente do fluxo de desenvolvimento com IA — verifica MCP do Jira e GitHub CLI, identifica o monorepo, cria o .claude e classifica as pastas em API vs Front-end
+description: Configura o ambiente do fluxo de desenvolvimento com IA — verifica o GitHub CLI, identifica o monorepo, cria o .claude e classifica as pastas (api, front ou outro)
 ---
 
 # /setup — Configuração do Ambiente
@@ -11,7 +11,7 @@ description: Configura o ambiente do fluxo de desenvolvimento com IA — verific
 /setup
 ```
 
-Sem argumentos. É a **primeira fase** do fluxo (`/setup` → `/scope` → `/blueprint` → `/card` → `/execute` → `/create-test`). Prepara o ambiente e cria a base de conhecimento do monorepo que as fases seguintes vão consumir.
+Sem argumentos. É a **primeira fase** do fluxo (`/setup` → `/scope` → `/blueprint` → `/execute` → `/done`). Prepara o ambiente e cria a base de conhecimento do monorepo que as fases seguintes vão consumir.
 
 ---
 
@@ -21,39 +21,11 @@ Sem argumentos. É a **primeira fase** do fluxo (`/setup` → `/scope` → `/blu
 - **Nunca** rode `git add`, `commit` ou `push` nesta fase — o `/setup` só configura, não versiona nada.
 - Toda ação que **cria ou altera arquivo** deve ser mostrada e confirmada antes de executar.
 - Se travar em qualquer ponto — erro inesperado, ambiguidade, comando indisponível — **pare e pergunte ao usuário**.
-- Conexões que exigem login (OAuth do Jira, `gh auth login`) são **interativas**: o `/setup` orienta e aguarda o usuário concluir, não tenta automatizar o login.
+- Conexões que exigem login (`gh auth login`) são **interativas**: o `/setup` orienta e aguarda o usuário concluir, não tenta automatizar o login.
 
 ---
 
-## Passo 1 — Verificar o MCP do Jira
-
-O fluxo usa o MCP do Jira (Atlassian) nas fases `/card` e `/execute`. Verifique se está conectado:
-
-```bash
-claude mcp list 2>/dev/null
-```
-
-Procure na saída por um servidor de Jira/Atlassian (nomes comuns: `atlassian`, `jira`, `rovo`) marcado como conectado.
-
-- **Se encontrar e estiver conectado:** informe `✓ MCP do Jira conectado` e siga para o Passo 2.
-- **Se NÃO encontrar (ou estiver desconectado):** oriente o usuário e **aguarde**:
-
-  ```
-  ⚠️ MCP do Jira não encontrado.
-
-  Para conectar, dentro do Claude Code:
-    1. Rode  /mcp  e adicione o servidor da Atlassian (Jira), OU
-    2. Rode no terminal:  claude mcp add --transport <...> atlassian <url>
-    3. Conclua o login (OAuth) que abrir no navegador.
-
-  Quando terminar, me avise para eu revalidar (ou rode /setup de novo).
-  ```
-
-  Revalide com `claude mcp list` após o usuário confirmar. Só prossiga quando o Jira estiver conectado.
-
----
-
-## Passo 2 — Verificar o GitHub CLI (`gh`)
+## Passo 1 — Verificar o GitHub CLI (`gh`)
 
 As fases `/execute` e `/resolve-reviewer` usam o `gh`. Verifique instalação e autenticação:
 
@@ -74,13 +46,13 @@ gh auth status 2>&1
   Quando terminar, me avise para eu revalidar.
   ```
 
-- **Se instalado e autenticado:** informe `✓ GitHub CLI configurado` e siga para o Passo 3.
+- **Se instalado e autenticado:** informe `✓ GitHub CLI configurado` e siga para o Passo 2.
 
 Só prossiga quando o `gh` estiver autenticado.
 
 ---
 
-## Passo 3 — Identificar a pasta do monorepo
+## Passo 2 — Identificar a pasta do monorepo
 
 Pergunte ao usuário:
 
@@ -107,31 +79,7 @@ find "<MONOREPO>" -maxdepth 1 -mindepth 1 -type d -not -name '.*' | sort
 
 ---
 
-## Passo 4 — Detectar a pasta de frontend
-
-Para cada pasta de primeiro nível, colete pistas do tipo de projeto:
-
-```bash
-# Para cada pasta encontrada:
-cat "<MONOREPO>/<pasta>/package.json" 2>/dev/null | grep -E '"(@angular/core|react|react-dom|vue|next|@nestjs/core|express|fastify)"' 
-```
-
-**Heurística de frontend** (dependências): `@angular/core`, `react`, `react-dom`, `vue`, `next`.
-Pistas complementares pelo nome da pasta: `front`, `frontend`, `web`, `app`, `ui`, `admin`, `portal`.
-
-Proponha a pasta de frontend detectada e confirme:
-
-```
-Detectei que a pasta de frontend é:  front-vena  (Angular)
-
-Está correto? (confirme, ou me diga qual é a pasta de frontend)
-```
-
-Aguarde confirmação/ajuste. Guarde como `FRONTEND`.
-
----
-
-## Passo 5 — Criar o `.claude` no monorepo
+## Passo 3 — Criar o `.claude` no monorepo
 
 Verifique se já existe:
 
@@ -145,16 +93,16 @@ test -d "<MONOREPO>/.claude" && echo "já existe" || echo "não existe"
   mkdir -p "<MONOREPO>/.claude"
   ```
 
-- Se **já existir**, não sobrescreva nada — apenas informe que vai adicionar/atualizar o arquivo de estrutura no Passo 7.
+- Se **já existir**, não sobrescreva nada — apenas informe que vai adicionar/atualizar o arquivo de estrutura no Passo 5.
 
 ---
 
-## Passo 6 — Classificar API vs Front-end (com o usuário)
+## Passo 4 — Classificar as pastas (com o usuário)
 
 Para cada pasta de primeiro nível, proponha uma classificação em **`api`**, **`front`** ou **`outro`** (libs, infra, compartilhado).
 
 **Heurística de API** (dependências / arquivos): `@nestjs/core`, `express`, `fastify`; presença de `controllers/`, `routes/`, `main.ts` de servidor.
-**Front** já foi identificado no Passo 4.
+**Front** (dependências): `@angular/core`, `react`, `react-dom`, `vue`, `next`; pistas pelo nome da pasta: `front`, `frontend`, `web`, `app`, `ui`, `admin`, `portal`.
 **Outro:** libs compartilhadas, configs, pacotes utilitários.
 
 Apresente a proposta como tabela e peça confirmação (o usuário pode corrigir cada linha):
@@ -175,7 +123,7 @@ Aguarde. Aplique os ajustes que o usuário pedir e reconfirme se necessário. S�
 
 ---
 
-## Passo 7 — Salvar a classificação no `.claude`
+## Passo 5 — Salvar a classificação no `.claude`
 
 Crie o arquivo canônico **`<MONOREPO>/.claude/estrutura.md`** (mostre o conteúdo antes de gravar). Este é o arquivo que o `/scope` valida no guard "`.claude` populado".
 
@@ -187,7 +135,6 @@ Formato:
 <!-- Gerado por /setup. Base de conhecimento das fases seguintes. -->
 
 - **Caminho:** /home/você/projetos/vena
-- **Pasta de frontend principal:** front-vena
 - **Configurado em:** AAAA-MM-DD HH:MM
 
 ## Classificação das pastas
@@ -207,15 +154,13 @@ cat "<MONOREPO>/.claude/estrutura.md"
 
 ---
 
-## Passo 8 — Resumo Final
+## Passo 6 — Resumo Final
 
 ```
 ✅ /setup concluído
 
-  MCP do Jira:     conectado ✓
   GitHub CLI:      autenticado ✓
   Monorepo:        /home/você/projetos/vena
-  Frontend:        front-vena
   Pastas:          api-vena-core (api) · front-vena (front) · shared-libs (outro)
   Arquivo:         .claude/estrutura.md ✓
 

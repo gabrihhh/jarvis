@@ -1,6 +1,6 @@
 ---
 name: execute
-description: Implementa a alteração escopada — cria a branch em cada repo, implementa código e testes conforme o plano, roda /code-review interno (se existir), commita, abre a PR, acompanha o CI até passar e move o card para code-review
+description: Implementa a alteração escopada — cria a branch em cada repo, implementa código e testes conforme o plano, roda /code-review interno (se existir), commita, abre a PR e acompanha o CI até passar
 ---
 
 # /execute — Execução
@@ -12,20 +12,20 @@ description: Implementa a alteração escopada — cria a branch em cada repo, i
 /execute plan-3     # opcional: especifica o plan
 ```
 
-É a **FASE 5** do fluxo (depois de `/card`). Implementa o que foi planejado (**código + testes**), passa pelo `/code-review` interno, abre a PR e só termina com o **CI verde** e o card em **code-review**.
+É a **FASE 4** do fluxo (depois de `/blueprint`). Implementa o que foi planejado (**código + testes**), passa pelo `/code-review` interno, abre a PR e só termina com o **CI verde**.
 
 ---
 
 ## REGRA GLOBAL
 
-- **Multi-repo:** todos os repositórios envolvidos usam o **mesmo card**, a **mesma branch** e o **mesmo título de commit e PR**.
+- **Multi-repo:** todos os repositórios envolvidos usam a **mesma branch** e o **mesmo título de commit e PR**.
 - **Isolamento por plano (worktrees):** cada plano trabalha em seu **próprio workspace** — um `git worktree` por repo em `MONOREPO/.worktrees/plan-N/<repo>`. Isso permite **vários planos em paralelo** no mesmo monorepo sem colisão. A **cópia principal** de cada repo (`MONOREPO/<repo>`) **nunca** é usada pra editar: fica sempre no branch base, livre pros outros planos. **A partir do Passo 3, `<repo>` sempre se refere ao worktree do plano** (`$WORKSPACE/<repo>`), nunca à cópia principal.
 - Implemente **exatamente o plano** (`plano-implementacao.md`) — código **e** os testes e2e/unit do escopo (só do novo).
 - **Não abra a PR** antes do `/code-review` interno passar (must-change resolvidos) — **quando o `/code-review` existir**. Se não existir no ambiente, esse passo é **pulado** (ver Passo 6).
 - **Não conclua** antes do **CI verde**.
 - `push` e abertura de PR são ações externas: **peça confirmação uma vez** antes de executá-las.
-- Requer **`gh`** autenticado e **MCP do Jira** conectado.
-- **Guard:** só roda se o `/card` estiver **concluído** no `index.json` (`phases["card"].done`).
+- Requer **`gh`** autenticado.
+- **Guard:** só roda se o `/blueprint` estiver **concluído** no `index.json` (`phases["blueprint"].done`).
 - Toda escrita no `index.json` é **read-modify-write**: leia o objeto inteiro, altere só o campo desta fase e regrave (Write, JSON válido). **Nunca** apague dado de outra fase.
 - Se travar — CI quebrado sem causa clara, conflito, ambiguidade — **pare e pergunte**.
 
@@ -42,12 +42,13 @@ cat "$MONOREPO/plans/plan-$N/index.json"
 cat "$MONOREPO/plans/plan-$N/plano-implementacao.md"
 ```
 
-Extraia do `index.json`: **título** (`title`), **tipo** (`type`), **branch base** (`base`), **branch de trabalho** (`branch`, ex.: `fix/main/VENA-223`) e **id do card** (`jira` → `CARD_ID`). Do plano, extraia os **repositórios envolvidos**.
+Extraia do `index.json`: **título** (`title`), **tipo** (`type`), **branch base** (`base`). Do plano, extraia os **repositórios envolvidos**.
 
 Defina:
 - `LABEL` = `MAIN`|`QA`
-- `TITULO_COMMIT_PR` = `[<LABEL>] <tipo>(<CARD_ID>): <título>`
-  - ex.: `[MAIN] fix(VENA-223): Otimização da esteira logística`
+- `BRANCH` = `<tipo>/<base>/plan-$N` (ex.: `fix/main/plan-3`) — gravada em `index.json.branch`
+- `TITULO_COMMIT_PR` = `[<LABEL>] <tipo>: <título>`
+  - ex.: `[MAIN] fix: Otimização da esteira logística`
 - `WORKSPACE` = `$MONOREPO/.worktrees/plan-$N` — a **raiz do workspace** deste plano (criada no Passo 3). Cada repo envolvido fica em `$WORKSPACE/<repo>`.
 
 Registre o início:
@@ -59,14 +60,14 @@ Guarde como `INICIO_EXEC`.
 
 ---
 
-## Passo 2 — Guard: `/card` concluído?
+## Passo 2 — Guard: `/blueprint` concluído?
 
-No `index.json`, verifique `phases["card"].done`.
+No `index.json`, verifique `phases["blueprint"].done`.
 
 - Se **não** for `true`:
   ```
-  ⚠️ O /card deste plano não está concluído.
-  Rode /card antes de usar /execute.
+  ⚠️ O /blueprint deste plano não está concluído.
+  Rode /blueprint antes de usar /execute.
   ```
   Interrompa aqui.
 
@@ -219,13 +220,7 @@ gh pr checks "<BRANCH>" --watch
 
 ---
 
-## Passo 9 — Mover o card para code-review
-
-Com o CI verde, mova o card no Jira para **code-review** (MCP do Jira, `transitionJiraIssue`). Se o board não tiver esse status, pergunte qual usar.
-
----
-
-## Passo 10 — Atualizar o `index.json` e concluir
+## Passo 9 — Atualizar o `index.json` e concluir
 
 Registre o fim:
 
@@ -236,12 +231,13 @@ Guarde como `FIM_EXEC`.
 
 No `index.json` do plan, faça **read-modify-write** (preservando o resto):
 - `workspace.root = "<WORKSPACE>"` · `workspace.worktrees = [<repos envolvidos>]`
+- `branch = "<BRANCH>"`
 - `pr = [<url(s) da(s) PR(s)>]`
 - `phases["execute"].done = true` · `phases["execute"].startedAt = "<INICIO_EXEC>"` · `phases["execute"].finishedAt = "<FIM_EXEC>"`
 
 ---
 
-## Passo 11 — Resumo Final
+## Passo 10 — Resumo Final
 
 ```
 ✅ /execute concluído
@@ -252,10 +248,9 @@ No `index.json` do plan, faça **read-modify-write** (preservando o resto):
   Commit/PR: <TITULO_COMMIT_PR>
   PRs:      <urls>
   CI:       verde ✓
-  Card:     <CARD_ID> → code-review
   Duração:  <INICIO_EXEC> → <FIM_EXEC>
 
-Próximo passo: rode /create-test para gerar o guia de teste leigo.
+Próximo passo: aguarde o review da PR; com tudo aprovado, rode /done.
 (Se o reviewer deixar feedback na PR, use /resolve-reviewer.)
 (Quando o plano fechar, rode /worktree clean plan-N para remover o workspace.)
 ```

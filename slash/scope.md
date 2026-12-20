@@ -42,7 +42,7 @@ test -f ./.claude/estrutura.md && echo "OK" || echo "FALTA"
 cat ./.claude/estrutura.md 2>/dev/null
 ```
 
-O arquivo precisa conter: **Caminho** do monorepo, **Pasta de frontend** e a **tabela de classificação** (api/front/outro).
+O arquivo precisa conter: **Caminho** do monorepo e a **tabela de classificação** (api/front/outro).
 
 - Se **faltar ou estiver incompleto**, encerre:
   ```
@@ -51,7 +51,7 @@ O arquivo precisa conter: **Caminho** do monorepo, **Pasta de frontend** e a **t
   ```
   Interrompa aqui.
 
-- Se **OK**, extraia dessa base: `MONOREPO` (Caminho), `FRONTEND` e a classificação `api`/`front`/`outro` de cada pasta.
+- Se **OK**, extraia dessa base: `MONOREPO` (Caminho) e a classificação `api`/`front`/`outro` de cada pasta.
 
 ---
 
@@ -135,9 +135,9 @@ Essa alteração é:
 
 ## Passo 6 — Mapear o fluxo real (front → API)
 
-Usando a classificação do `.claude/estrutura.md`, entre pela **pasta de frontend** (no worktree-base: `$BASE/<FRONTEND>`) e siga o fluxo até a **API** (`$BASE/<repo-api>`) para entender exatamente onde a alteração acontece:
+Usando a classificação do `.claude/estrutura.md`, entre pela(s) pasta(s) de **front** (no worktree-base: `$BASE/<repo-front>`) e siga o fluxo até a **API** (`$BASE/<repo-api>`) para entender exatamente onde a alteração acontece:
 
-- No `$BASE/<FRONTEND>`, localize a tela/componente/serviço relacionado à descrição do usuário.
+- No `$BASE/<repo-front>`, localize a tela/componente/serviço relacionado à descrição do usuário.
 - Siga as chamadas HTTP até o(s) repo(s) de **api** e mapeie o endpoint/serviço/entidade envolvidos.
 - Anote os arquivos e camadas que provavelmente serão tocados (só para entendimento — não altere nada).
 
@@ -182,7 +182,7 @@ Faça ao usuário quantas perguntas forem necessárias (use o "ask me") até ent
 
 Monte a especificação (ainda **sem salvar em disco**) com, no mínimo:
 
-- **Título** curto baseado no escopo (vira o título do card depois).
+- **Título** curto baseado no escopo (vira o título do commit e da PR depois).
 - **Objetivo** (o quê e por quê).
 - **Como funciona hoje** × **Como deve funcionar**.
 - **Áreas afetadas**: fluxo front → API, arquivos/camadas prováveis.
@@ -259,35 +259,26 @@ Preencha exatamente com o que você já sabe do scope; deixe `null` o que ainda 
   "type": "<fix|feat>",
   "base": "<main|qa>",
   "repos": ["<repos envolvidos>"],
-  "org": null,
-  "orgKey": null,
-  "jira": null,
-  "jiraUrl": null,
-  "jiraSummary": null,
   "branch": null,
   "pr": null,
   "stack": { "unit": "<STACK_UNIT>", "e2e": "<STACK_E2E>" },
   "scenarios": { "e2e": ["<cenário e2e>"], "unit": ["<cenário unit>"] },
-  "subtasks": [],
   "phases": {
     "scope":        { "done": true,  "startedAt": "<INICIO_SCOPE>", "finishedAt": "<FIM_SCOPE>" },
     "blueprint":    { "done": false, "startedAt": null, "finishedAt": null },
-    "card":         { "done": false, "startedAt": null, "finishedAt": null },
-    "execute":      { "done": false, "startedAt": null, "finishedAt": null },
-    "create-test":  { "done": false, "startedAt": null, "finishedAt": null },
-    "execute-test": { "done": false, "startedAt": null, "finishedAt": null }
+    "execute":      { "done": false, "startedAt": null, "finishedAt": null }
   },
   "reviewRounds": [],
-  "artifacts": { "spec": "spec.md", "blueprint": null, "testGuide": null, "evidence": null },
+  "artifacts": { "spec": "spec.md", "blueprint": null },
   "workspace": { "root": null, "worktrees": [] },
   "status": null,
   "closedAt": null
 }
 ```
 
-> Chaves das fases (`scope`, `blueprint`, `card`, `execute`, `create-test`, `execute-test`) são **fixas** — as fases seguintes só alteram `done`/`startedAt`/`finishedAt` da sua própria fase, sem renomear nada. Quem lê o `index.json` (fases seguintes, kanban) faz **read-modify-write**: lê o objeto inteiro, muda só o seu campo e regrava, para nunca apagar dado das outras fases.
+> Chaves das fases (`scope`, `blueprint`, `execute`) são **fixas** — as fases seguintes só alteram `done`/`startedAt`/`finishedAt` da sua própria fase, sem renomear nada. Quem lê o `index.json` (fases seguintes, kanban) faz **read-modify-write**: lê o objeto inteiro, muda só o seu campo e regrava, para nunca apagar dado das outras fases.
 >
-> `subtasks` nasce vazio aqui; é o `/blueprint` que planeja a decomposição e o `/card` que materializa no Jira. O `/scope` **não toca no Jira**. Schema completo: `docs/fluxo-desenvolvimento-ia.md`.
+> Schema completo: `docs/fluxo-desenvolvimento-ia.md`.
 
 ---
 

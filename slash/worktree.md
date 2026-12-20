@@ -21,7 +21,7 @@ Cada plano roda em um **workspace isolado** criado pelo `/execute`: um `git work
 - `MONOREPO` vem do `.claude/estrutura.md`.
 - **Remover é destrutivo:** só remova um workspace após checar trabalho **não commitado** e **não enviado (unpushed)**, e **confirmar** com o usuário.
 - **Nunca** apague a cópia principal (`MONOREPO/<repo>`) nem os **worktrees-base** (`MONOREPO/.worktrees/base/<qa|main>/`, usados pelo `/scope`) — este comando só lista e remove os worktrees **de plano** (`MONOREPO/.worktrees/plan-N/`).
-- A remoção do workspace **não** fecha o card nem apaga a PR — só libera a pasta local.
+- A remoção do workspace **não** apaga a PR — só libera a pasta local.
 - Se travar — worktree corrompido, path inesperado — **pare e pergunte**.
 
 ---
@@ -43,17 +43,17 @@ git -C "$WT" status --porcelain | wc -l            # nº de arquivos alterados (
 git -C "$WT" log --oneline @{upstream}.. 2>/dev/null | wc -l   # commits não enviados
 ```
 
-Enriqueça com o `index.json` de cada plan (`title`, `jira`, fase atual via `phases`) e, se útil, o estado da PR (`gh pr view "<BRANCH>" --json state,url` de dentro do worktree).
+Enriqueça com o `index.json` de cada plan (`title`, fase atual via `phases`) e, se útil, o estado da PR (`gh pr view "<BRANCH>" --json state,url` de dentro do worktree).
 
 Apresente uma tabela:
 
 ```
 Workspaces ativos:
 
-  | Plano  | Título              | Card      | Branch            | Estado            | PR        |
-  |--------|---------------------|-----------|-------------------|-------------------|-----------|
-  | plan-2 | Otimização esteira  | VENA-223  | fix/main/VENA-223 | limpo             | OPEN      |
-  | plan-3 | Filtro relatório    | VENA-230  | feat/qa/VENA-230  | 3 arq. alterados  | —         |
+  | Plano  | Título              | Branch            | Estado            | PR        |
+  |--------|---------------------|-------------------|-------------------|-----------|
+  | plan-2 | Otimização esteira  | fix/main/plan-2   | limpo             | OPEN      |
+  | plan-3 | Filtro relatório    | feat/qa/plan-3    | 3 arq. alterados  | —         |
 
 Para remover um workspace: /worktree clean plan-N
 ```
@@ -70,7 +70,7 @@ Se não houver nenhum workspace, informe `Nenhum workspace ativo.` e encerre.
 test -d "$MONOREPO/.worktrees/plan-N" && echo "OK" || echo "não existe"
 ```
 
-Se não existir, avise e encerre. Leia o `index.json` do plan para contexto (`title`, `jira`, `pr`).
+Se não existir, avise e encerre. Leia o `index.json` do plan para contexto (`title`, `pr`).
 
 ### 2. Checar trabalho pendente (por repo)
 
@@ -130,5 +130,5 @@ date '+%Y-%m-%d %H:%M'
 
   Workspace removido:  $MONOREPO/.worktrees/plan-N
   Repos liberados:     api-vena-core, front-vena
-  Card/PR:             intactos (não foram alterados)
+  PR:                  intacta (não foram alterados)
 ```

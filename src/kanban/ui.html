@@ -225,7 +225,7 @@ function cardEl(c) {
   const el = document.createElement('div');
   el.className = 'card' + (c.id === selectedId ? ' selected' : '');
   el.draggable = true;
-  const meta = [c.jira || c.plan, c.progress && c.progress.total ? `${c.progress.done}/${c.progress.total}` : null].filter(Boolean).join(' · ');
+  const meta = [c.plan, c.progress && c.progress.total ? `${c.progress.done}/${c.progress.total}` : null].filter(Boolean).join(' · ');
   el.innerHTML = `<div class="name">${escapeHtml(c.name)}</div>
     ${meta ? `<div class="meta">${escapeHtml(meta)}</div>` : ''}
     <div class="row">

@@ -48,11 +48,11 @@ Extraia: `BRANCH` (headRefName), o **repositório** (owner/repo) e o número da 
 
 ## Passo 2 — Localizar o plan/workspace e sincronizar com o remote
 
-`MONOREPO` vem do `.claude/estrutura.md`. Encontre o **plan** correspondente (pela branch / id do card):
+`MONOREPO` vem do `.claude/estrutura.md`. Encontre o **plan** correspondente (pela branch):
 
 ```bash
-CARD_ID="${BRANCH##*/}"    # última parte da branch, ex: VENA-223
-grep -rl "$CARD_ID" "$MONOREPO"/plans/*/index.json 2>/dev/null
+PLAN_ID="${BRANCH##*/}"    # última parte da branch, ex: plan-3
+ls -d "$MONOREPO/plans/$PLAN_ID" 2>/dev/null
 ```
 
 Guarde `plan-N` e leia no `index.json` o **workspace** do plano (`workspace.root`, ex.: `$MONOREPO/.worktrees/plan-N`). O `/execute` trabalha em **worktrees por plano**, então o código da PR está em `$WORKSPACE/<repo>`, **não** na cópia principal.
@@ -120,7 +120,7 @@ Verifique arquivos sensíveis e commite as alterações:
 ```bash
 cd "$REPO_DIR"
 git add .
-git commit -m "fix: [<LABEL>] ajustes do review (<CARD_ID>)"
+git commit -m "fix: [<LABEL>] ajustes do review (<PLAN_ID>)"
 ```
 
 ---

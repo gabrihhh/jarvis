@@ -71,13 +71,13 @@ export async function startKanban({ cwd = process.cwd(), open = true } = {}) {
     const pendingBind = []; // ids de cards que rodaram /scope e aguardam o plan-N nascer
     const persist = () => { try { saveCards(cwd, cards.values()); } catch { /* */ } };
 
-    // Card enriquecido com o que o board LÊ do index.json (read-only): id do Jira,
-    // título e progresso das fases. Todo card carrega `project` (a aba dona).
+    // Card enriquecido com o que o board LÊ do index.json (read-only): título
+    // e progresso das fases. Todo card carrega `project` (a aba dona).
     const cardView = (card) => {
       const idx = readIndex(cwd, card.plan);
-      if (!idx) return { ...card, project: id, jira: null, title: null, progress: progress(null, PHASE_IDS) };
-      const name = idx.jira && idx.jiraSummary ? idx.jiraSummary : (idx.title || card.name);
-      return { ...card, project: id, name, jira: idx.jira || null, title: idx.title || null, progress: progress(idx, PHASE_IDS) };
+      if (!idx) return { ...card, project: id, title: null, progress: progress(null, PHASE_IDS) };
+      const name = idx.title || card.name;
+      return { ...card, project: id, name, title: idx.title || null, progress: progress(idx, PHASE_IDS) };
     };
 
     const cardByPlan = (plan) => { for (const c of cards.values()) if (c.plan === plan) return c; return null; };
@@ -141,7 +141,7 @@ export async function startKanban({ cwd = process.cwd(), open = true } = {}) {
     // reflete no board ao vivo, SEM disparar skills nem mexer na coluna de um card
     // em andamento (só auto-move p/ 'done' quando o plano é encerrado):
     //  - plano sem card → vincula a um card pendente (FIFO do /scope) ou cria um card novo;
-    //  - index.json mudou no disco → rebroadcast (progresso/título/jira) e, se
+    //  - index.json mudou no disco → rebroadcast (progresso/título) e, se
     //    `status === 'done'`, move o card para a coluna 'done'.
     function reconcile() {
       let dirty = false;

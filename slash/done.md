@@ -1,6 +1,6 @@
 ---
 name: done
-description: Encerra um plano — lê o index.json do plano ativo, marca a fase como concluída (status/closedAt) e, opcionalmente, move o card do Jira para o status final
+description: Encerra um plano — lê o index.json do plano ativo, marca a fase como concluída (status/closedAt)
 ---
 
 # /done — Encerrar o Plano
@@ -50,19 +50,17 @@ Se o arquivo não existir, encerre avisando que o plano não tem `index.json` (r
 
 ---
 
-## Passo 3 — Guard leve: execute-test concluído?
+## Passo 3 — Guard leve: execute concluído?
 
-Confira `phases["execute-test"].done` no objeto lido (é a última fase antes do `/done`).
+Confira `phases["execute"].done` no objeto lido (é a última fase antes do `/done`).
 
 - Se **true**, siga.
 - Se **false**, avise e confirme:
   ```
-  ⚠️ A fase /execute-test ainda não está concluída neste plano.
+  ⚠️ A fase /execute ainda não está concluída neste plano.
   Deseja encerrar mesmo assim? (sim / não)
   ```
   Só siga com um **sim** explícito.
-
-> Planos criados antes da Fase 7 podem não ter a chave `phases["execute-test"]`. Nesse caso, trate como não-concluída e confirme com o usuário do mesmo jeito.
 
 ---
 
@@ -80,31 +78,17 @@ No objeto lido no Passo 2, **adicione/atualize apenas** os campos de encerrament
 - `"status": "done"`
 - `"closedAt": "<FIM>"`
 
-Todas as demais chaves (`title`, `type`, `phases`, `jira`, `reviewRounds`, `artifacts`, …) permanecem **exatamente como estavam**.
+Todas as demais chaves (`title`, `type`, `phases`, `reviewRounds`, `artifacts`, …) permanecem **exatamente como estavam**.
 
 ---
 
-## Passo 5 — (Opcional) Mover o card no Jira
-
-Se o objeto tiver `jira` preenchido (ex.: `VENA-223`) e o MCP do Jira estiver conectado, ofereça mover o card para o status final:
-
-```
-O card <jira> está vinculado a este plano.
-Quer que eu mova ele para o status final no Jira? (sim / não)
-```
-
-Só mova com um **sim**. Se o MCP não estiver disponível ou não houver `jira`, pule esta etapa.
-
----
-
-## Passo 6 — Resumo Final
+## Passo 5 — Resumo Final
 
 ```
 ✅ /done — plano encerrado
 
   Plano:    <PLAN> — <title>
   Encerrado: <FIM>
-  Jira:     <jira ou —>
 
 O plano está concluído. No kanban, o card fica na coluna Done.
 ```

@@ -10,7 +10,6 @@ import { join } from 'path';
 //   "title": "Otimização da esteira",
 //   "type": "fix",                       // fix | feat
 //   "base": "qa",                        // qa | main
-//   "jira": "VENA-223",
 //   "stack": { "test": "vitest", "scenarios": ["..."] },
 //   "workspace": { "worktrees": ["api-vena-core", "front-vena"] },
 //   "phases": {
